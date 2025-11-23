@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yootion</title>
+
+  <!-- تغيير لون رأس المتصفح -->
+  <meta name="theme-color" content="#6a5acd" />
+  <meta name="msapplication-navbutton-color" content="#6a5acd" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; }
+    html,body{height:100%;margin:0;font-family:'Roboto',system-ui,Arial;direction:rtl}
+    body{
+      margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      min-height:100vh;overflow:hidden;
+      background: linear-gradient(to top, #ffb6c1 0%, #dda0dd 40%, #9370db 70%, #6a5acd 100%);
+      position:relative;
+      color:#fff;
+    }
+
+    .logo{font-size:4rem;font-weight:700;color:#ffebee;text-shadow:0 2px 8px rgba(0,0,0,0.4);margin-bottom:30px;user-select:none}
+
+    .search-bar{
+      display:flex;align-items:center;justify-content:space-between;
+      border:2px solid #fff;border-radius:20px;padding:8px 12px;background:#fff;
+      width:100%;max-width:600px;box-shadow:0 2px 5px rgba(0,0,0,0.2);flex-wrap:wrap;z-index:2;
+    }
+    .input-container{display:flex;align-items:center;flex:1;min-width:180px}
+    .input-container input{flex:1;border:0;outline:none;padding:12px;font-size:1rem;background:transparent;color:#000;direction:rtl}
+    .clear-btn{font-size:1.3rem;background:none;border:0;color:#999;cursor:pointer;margin-right:8px;display:none}
+    .vertical-line{width:1px;height:30px;background:#ccc;margin:0 10px}
+    .icon-buttons{display:flex;flex-direction:row;gap:10px;flex-shrink:0}
+    .icon-btn{background:none;border:none;cursor:pointer;padding:5px;display:flex;align-items:center;justify-content:center}
+    .icon-btn svg{width:22px;height:22px;stroke:#333;stroke-width:2;fill:none;transition:stroke .2s}
+    .icon-btn:hover svg{stroke:#000}
+
+    .language{margin-top:25px;font-size:1rem;z-index:2;background:rgba(0,0,0,0.28);padding:10px 22px;border-radius:10px;color:#fff;text-align:center}
+    .lang-btn{color:#00ff3c;text-decoration:underline;cursor:pointer;font-weight:700}
+
+    .footer{position:fixed;bottom:10px;font-size:0.9rem;color:#333;z-index:2;text-align:center;left:0;right:0;margin:auto;max-width:600px}
+
+    .star{position:absolute;width:2px;height:2px;background:white;border-radius:50%;opacity:0.85;animation:twinkle 3s infinite alternate}
+    @keyframes twinkle{0%{opacity:0.2;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}100%{opacity:.3;transform:scale(.7)}}
+
+    .snowflake{position:fixed;top:-10px;color:white;font-size:1.5em;user-select:none;pointer-events:none;animation-name:fall;animation-timing-function:linear;z-index:1}
+    @keyframes fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(360deg);opacity:.8}}
+
+    .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:40;background:rgba(0,0,0,0.26)}
+    .overlay.show{display:flex}
+    .popup{width:460px;max-width:92%;background:#fff;color:#111;border-radius:12px;box-shadow:0 20px 50px rgba(16,24,40,0.12);overflow:hidden}
+    .popup header{padding:12px 14px;font-weight:700;border-bottom:1px solid rgba(0,0,0,0.06);display:flex;align-items:center}
+    .popup header .hint{margin-inline-start:auto;color:#666;font-size:13px}
+    .popup .list{max-height:360px;overflow:auto;padding:8px}
+    .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;cursor:pointer}
+    .item:hover{background:rgba(0,0,0,0.03)}
+    .ico{width:44px;height:44px;border-radius:8px;background:linear-gradient(180deg,#f3f4f6,#fff);display:flex;align-items:center;justify-content:center;font-size:18px}
+    .meta .label{font-weight:700}
+    .meta .desc{color:#666;font-size:13px}
+
+    .panel-wrap{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;z-index:45;padding:60px 18px}
+    .panel-wrap.show{display:flex}
+    .panel{width:100%;max-width:900px;background:#fff;color:#111;border-radius:10px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,0.18);overflow:auto;max-height:80vh}
+    .panel header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+    .back-btn{background:#f3f4f6;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+    .panel h2{margin:8px 0 12px 0}
+    .panel p{color:#444;line-height:1.6}
+
+    @media (max-width:600px){.popup{width:94%}.panel{padding:14px}.logo{font-size:3.2rem}.search-bar{max-width:92%}}
+  </style>
+</head>
+<body>
+  <div class="logo">Yootion studio</div>
+  <div class="search-bar" id="searchBar">
+    <div class="input-container">
+      <input id="searchInput" type="text" placeholder="ابحث داخل نادي BBB..." />
+      <button id="clearBtn" class="clear-btn" onclick="clearSearch()" title="حذف">×</button>
+    </div>
+    <div class="vertical-line"></div>
+    <div class="icon-buttons">
+      <button class="icon-btn" id="searchBtn" title="بحث">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.65" y1="16.65" x2="21" y2="21"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" title="القائمة">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="language">
+    <span data-key="langLabel">متاح بلغات أخرى:</span>
+    <span style="width:8px;display:inline-block"></span>
+    <span id="tamazightBtn" class="lang-btn">ⵜⴰⵎⴰⵣⵉⵖⵜ</span>
+  </div>
+
+  <div class="footer"><span data-key="footerText">© 2025 نادي Yootion - جميع الحقوق محفوظة</span></div>
+
+  <script>
+    function createStar(){
+      const s=document.createElement('div');
+      s.className='star';
+      s.style.left=Math.random()*window.innerWidth+'px';
+      s.style.top=Math.random()*window.innerHeight+'px';
+      const size=(Math.random()*2+1)+'px';
+      s.style.width=size;s.style.height=size;
+      document.body.appendChild(s);
+    }
+    for(let i=0;i<100;i++) createStar();
+  </script>
+
+  <script>
+    function createSnowflake(){
+      const f=document.createElement('div');
+      f.className='snowflake';
+      f.textContent='❄';
+      f.style.left=Math.random()*window.innerWidth+'px';
+      f.style.fontSize=(Math.random()*15+10)+'px';
+      const d=(Math.random()*6+6)+'s';
+      f.style.animationDuration=d;
+      document.body.appendChild(f);
+      setTimeout(()=>f.remove(),parseFloat(d)*1000);
+    }
+    setInterval(createSnowflake,220);
+  </script>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="popup" role="dialog" aria-label="مساعد نادي BBB">
+      <header><div data-key="assistantTitle">مساعد نادي BBB</div><div class="hint">اختر القسم للانتقال إليه</div></header>
+      <div class="list" id="popupList">
+        <div class="item" data-target="about"><div class="ico">🏠</div><div class="meta"><div class="label" data-key="menuAbout">التعريف بالنادي</div><div class="desc" data-key="menuAboutDesc">نبذة عن رسالة وهدف النادي</div></div></div>
+        <div class="item" data-target="founders"><div class="ico">👥</div><div class="meta"><div class="label" data-key="menuFounders">المؤسسون</div><div class="desc" data-key="menuFoundersDesc">تعرف على الفريق المؤسس</div></div></div>
+        <div class="item" data-target="join"><div class="ico">💬</div><div class="meta"><div class="label" data-key="menuJoin">طرق الانضمام</div><div class="desc" data-key="menuJoinDesc">خطوات التقديم والانضمام</div></div></div>
+        <div class="item" data-target="links"><div class="ico">🔗</div><div class="meta"><div class="label" data-key="menuLinks">الروابط المفيدة</div><div class="desc" data-key="menuLinksDesc">روابط التواصل والنماذج</div></div></div>
+        <div class="item" data-target="contact"><div class="ico">📞</div><div class="meta"><div class="label">تواصل معنا</div><div class="desc">البريد ووسائل التواصل</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-wrap" id="panelWrap" aria-hidden="true">
+    <div class="panel" role="document">
+      <header>
+        <button class="back-btn" id="backBtn">⬅</button>
+        <div style="font-weight:800" id="panelTitle">العنوان</div>
+      </header>
+      <div id="panelContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // فتح الصفحات
+    function openPanel(name){
+      let title = '', html = '';
+      if(name === 'about'){ 
+        title = 'التعريف'; 
+        html = `
+        <h2>نادي BBB – Build Build Build</h2>
+        <p><strong>التعريف:</strong><br>
+        
+        <p><strong>الهدف الأساسي:</strong><br>
+        
+
+        <p><strong>فلسفة الاسم:</strong><br>
+       
+        <ul>
+         
+        </ul></p>
+
+        <p><strong>الأنشطة الأساسية:</strong></p>
+        <ul>
+         
+        </ul>
+
+        <p><strong>التركيبة التنظيمية:</strong><br>
+        يتكون النادي من طلاب من مختلف التخصصات والمستويات الدراسية، يعملون تحت إشراف هيئة أكاديمية متخصصة لضمان جودة المخرجات ودقتها العلمية.</p>
+
+        <p><strong>الرؤية المستقبلية:</strong><br>
+        
+        `;
+      }
+      else if(name === 'founders'){ 
+        title = 'المؤسسون'; 
+        html = `<h2>الفريق المؤسس</h2>
+        <ul>
+          <li>Nadal benak - CS</li>
+          <li>telegram : <a href="https://web.telegram.org/a/#5805381324">Nadal benyak</a></li>
+          <li>email : <a href=""></a>benyakhelf.mohamednidhal@fs.univ-medea.dz</li>
+<hr>
+          <li>iman doummi - BIO</li>
+          <li>facebook : <a href="https://www.facebook.com/profile.php?id=61581998128840&mibextid=rS40aB7S9Ucbxw6v">eman doumi</a></li>
+<hr>
+          <li>mohamed kafafi - CS</li>
+          <li>telegram : <a href="https://web.telegr.org/a/#5805381324">mohamed kafafi</a></li>
+          <li>email : <a href=""></a>gaboon755@gmail.com</li>
+        </ul>`;
+      }
+      else if(name === 'join'){ 
+        title = 'طرق الانضمام'; 
+        html = `<h2>كيف تنضم</h2>
+        <ol>
+          
+        </ol>`;
+      }
+      else if(name === 'links'){ 
+        title = 'الروابط المفيدة'; 
+        html = `<h2>روابط هامة</h2>
+      
+       `;
+      }
+      else if(name === 'contact'){ 
+        title = 'تواصل معنا'; 
+        html = `<h2>معلومات الاتصال</h2>
+        <p>📧 info.thebbb@gmail.com</p>
+        <p>📱 073223932</p>`;
+      }
+
+      panelTitle.textContent = title;
+      panelContent.innerHTML = html;
+      panelWrap.classList.add('show');
+      panelWrap.setAttribute('aria-hidden','false');
+    }
+
+    const overlay=document.getElementById('overlay');
+    const popupList=document.getElementById('popupList');
+    const panelWrap=document.getElementById('panelWrap');
+    const panelTitle=document.getElementById('panelTitle');
+    const panelContent=document.getElementById('panelContent');
+    const backBtn=document.getElementById('backBtn');
+    const searchInput=document.getElementById('searchInput');
+    const clearBtn=document.getElementById('clearBtn');
+    const searchBtn=document.getElementById('searchBtn');
+    const menuBtn=document.getElementById('menuBtn');
+
+    function showPopup(){ overlay.classList.add('show'); overlay.setAttribute('aria-hidden','false'); searchInput.focus(); }
+    function hidePopup(){ overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true'); }
+
+    menuBtn.addEventListener('click',(e)=>{e.stopPropagation();showPopup();});
+    overlay.addEventListener('click',(e)=>{if(e.target===overlay)hidePopup();});
+
+    popupList.addEventListener('click',(e)=>{
+      const item=e.target.closest('.item');if(!item)return;
+      const target=item.dataset.target;
+      hidePopup();
+      openPanel(target);
+    });
+
+    backBtn.addEventListener('click',()=>{
+      panelWrap.classList.remove('show');
+      panelWrap.setAttribute('aria-hidden','true');
+    });
+
+    searchBtn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      if(searchInput.value.trim()){
+        alert('نتائج البحث: ' +'('+ searchInput.value+')'+' لم يتم انشاء اي شيء بعد في النادي يحمل هذا الاسم ');
+      }else{
+        showPopup();
+      }
+    });
+
+    searchInput.addEventListener('input',()=>{
+      clearBtn.style.display=searchInput.value?'inline':'none';
+    });
+    function clearSearch(){ searchInput.value=''; clearBtn.style.display='none'; searchInput.focus(); }
+  </script>
+
+
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // ترجَمَات الواجهة (التي نريد تغييرها فقط)
+  const translations = {
+    ar: {
+      logo: "Yootion",
+      langLabel: "متاح بلغات أخرى:",
+      langBtnText: "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+      footerText: "© 2025 Yootion - جميع الحقوق محفوظة",
+      menuAbout: "التعريف بالنادي",
+      menuAboutDesc: "نبذة عن رسالة وهدف النادي",
+      menuFounders: "المؤسسون",
+      menuFoundersDesc: "تعرف على الفريق المؤسس",
+      menuJoin: "طرق الانضمام",
+      menuJoinDesc: "خطوات التقديم والانضمام",
+      menuLinks: "الروابط المفيدة",
+      menuLinksDesc: "روابط التواصل والنماذج",
+      assistantTitle: "مساعد نادي Yootion",
+      placeholder: " ابحث داخل انتاجات الشركة Yootion..."
+    },
+    tamazight: {
+      logo: "ⴱⴱⴱ",
+      langLabel: "ⵜⴰⵎⴰⵣⵉⵖⵜ ⵓⵙⴳⵉⵏ:",
+      langBtnText: "العربية",
+      footerText: "© 2025 ⵏⴰⴷⵉ BBB - ⴰⵎⵔⵔⴰⴳ ⴰⵏⴼⵓⵔ",
+      menuAbout: "ⴰⵎⵓⵔ ⵏ ⵍⵍⵓⵎⵉⵏ",
+      menuAboutDesc: "ⵉⵏⴰⴼ ⵏ ⴰⵔⴰⵡ ⵏ ⵏⴰⴷⵉ",
+      menuFounders: "ⴰⵎⵓⵙⵙⵓⵏⵏ",
+      menuFoundersDesc: "ⵉⵎⵓⵙⵙⵓⵏ ⵏ ⵏⴰⴷⵉ",
+      menuJoin: "ⴰⵎⴰⵙ ⵏ ⴼⴰⴷⴷⴰⵡ",
+      menuJoinDesc: "ⵉⵙⵍⴰ ⵏ ⵜⴰⵙⴷⵉⵡⵉⵜ",
+      menuLinks: "ⴰⵙⵎⴻⵔⴰⵏ ⵏ ⵍⵉⴽⴽⴰ",
+      menuLinksDesc: "ⵍⴽⵛ ⴰⵏⴼⵓⵔ",
+      assistantTitle: "ⴰⵎⴰⵙⵓⵏ yootion",
+      placeholder: "ⵓⴱⵃⴰⵛ ⴷ yootion..."
+    }
+  };
+
+  let currentLang = 'ar';
+  const logoEl = document.querySelector('.logo');
+  const tamazightBtn = document.getElementById('tamazightBtn');
+
+  if (!tamazightBtn) {
+    console.warn('زر تغيير اللغة غير موجود: تأكد من وجود عنصر id="tamazightBtn"');
+    return;
+  }
+
+  function applyTranslations(lang) {
+    // تغيير كل العناصر ذات data-key إذا وُجدت قيمة
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const key = el.getAttribute('data-key');
+      if (translations[lang] && translations[lang][key] !== undefined) {
+        el.textContent = translations[lang][key];
+      }
+    });
+
+    // placeholder لحقل البحث
+    const input = document.getElementById('searchInput');
+    if (input && translations[lang] && translations[lang].placeholder !== undefined) {
+      input.setAttribute('placeholder', translations[lang].placeholder);
+    }
+
+    // الشعار
+    if (logoEl && translations[lang] && translations[lang].logo !== undefined) {
+      logoEl.textContent = translations[lang].logo;
+    }
+
+    // نص الزر نفسه
+    if (translations[lang] && translations[lang].langBtnText !== undefined) {
+      tamazightBtn.textContent = translations[lang].langBtnText;
+    }
+  }
+
+  // تعيين اللغة الابتدائية
+  applyTranslations(currentLang);
+
+  // تبديل اللغة عند الضغط
+  tamazightBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    currentLang = currentLang === 'ar' ? 'tamazight' : 'ar';
+    applyTranslations(currentLang);
+  });
+});
+</script>
+
+
+</body>
+</html>
